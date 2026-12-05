@@ -7,7 +7,11 @@ module.exports.setUp = async () => {
     mongo = await MongoMemoryServer.create()
     const url = mongo.getUri()
 
-    await mongoose.connect(url)
+    // The MongoDB driver (7.9+) loads 'os' with a dynamic import(), which Jest's
+    // sandbox rejects without --experimental-vm-modules. The driver swallows the
+    // error, sends empty client metadata, and the server refuses the handshake.
+    // Handing it 'os' directly skips that import.
+    await mongoose.connect(url, { runtimeAdapters: { os: require('os') } })
 }
 
 module.exports.dropDatabase = async () => {
